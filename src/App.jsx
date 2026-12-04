@@ -1,121 +1,110 @@
 import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
 import './App.css'
 
+const CORRECT_PIN = '9999'
+
 function App() {
-  const [count, setCount] = useState(0)
+  const [pin, setPin] = useState('')
+  const [status, setStatus] = useState('locked') // 'locked' | 'unlocked' | 'denied'
+
+  const handleSubmit = (e) => {
+    e.preventDefault()
+
+    if (status === 'unlocked') {
+      setStatus('locked')
+      setPin('')
+      return
+    }
+
+    if (pin === CORRECT_PIN) {
+      setStatus('unlocked')
+    } else {
+      setStatus('denied')
+    }
+  }
+
+  const handlePinChange = (e) => {
+    const digitsOnly = e.target.value.replace(/\D/g, '').slice(0, 4)
+    setPin(digitsOnly)
+    if (status === 'denied') {
+      setStatus('locked')
+    }
+  }
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
+    <div className="page-wrapper">
+      <main className="lock-card">
+        <div className="icon-circle" aria-hidden="true">
+          🔐
         </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
 
-      <div className="ticks"></div>
+        <h1 className="card-title">Smart Door Lock</h1>
+        <p className="card-subtitle">Enter your PIN to unlock the door</p>
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
+        <div className={`status-banner ${status}`} role="status" aria-live="polite">
+          {status === 'locked' && (
+            <>
+              <span aria-hidden="true">🔒</span>
+              <span>Door is Locked</span>
+            </>
+          )}
+          {status === 'unlocked' && (
+            <>
+              <span aria-hidden="true">🔓</span>
+              <span>Door is Unlocked — Access Granted</span>
+            </>
+          )}
+          {status === 'denied' && (
+            <>
+              <span aria-hidden="true">⛔</span>
+              <span>Not Access — Access Denied</span>
+            </>
+          )}
         </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
+        <form className="pin-form" onSubmit={handleSubmit}>
+          <div className="pin-field">
+            <label htmlFor="pin-input" className="pin-label">
+              Enter PIN
+            </label>
+            <input
+              id="pin-input"
+              type="password"
+              inputMode="numeric"
+              maxLength={4}
+              value={pin}
+              onChange={handlePinChange}
+              placeholder="••••"
+              disabled={status === 'unlocked'}
+              className={`pin-input ${status === 'denied' ? 'denied' : ''}`}
+              autoFocus
+            />
+          </div>
+
+          <button
+            type="submit"
+            className={`unlock-button ${status === 'unlocked' ? 'lock-mode' : ''}`}
+          >
+            {status === 'unlocked' ? (
+              <>
+                <span aria-hidden="true">🔒</span>
+                <span>Lock Door</span>
+              </>
+            ) : (
+              <>
+                <span aria-hidden="true">🔓</span>
+                <span>Unlock Door</span>
+              </>
+            )}
+          </button>
+        </form>
+      </main>
+
+      <footer className="footer-caption">
+        <span aria-hidden="true">🔐</span>
+        <span>Secure Access System</span>
+      </footer>
+    </div>
   )
 }
 
