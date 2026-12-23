@@ -1,12 +1,12 @@
 import { useState } from 'react'
 import './App.css'
+import logo from './assets/logo.jpeg'
 
-const CORRECT_PIN = '9999'
+const CORRECT_PIN = '9090'
 
 function App() {
   const [pin, setPin] = useState('')
-  const [status, setStatus] = useState('locked') // 'locked' | 'unlocked' | 'denied'
-
+  const [status, setStatus] = useState('locked')
   const handleSubmit = (e) => {
     e.preventDefault()
 
@@ -34,9 +34,7 @@ function App() {
   return (
     <div className="page-wrapper">
       <main className="lock-card">
-        <div className="icon-circle" aria-hidden="true">
-          🔐
-        </div>
+        <img className="site-logo" src={logo} alt="Smart Door Lock" />
 
         <h1 className="card-title">Smart Door Lock</h1>
         <p className="card-subtitle">Enter your PIN to unlock the door</p>
@@ -57,7 +55,7 @@ function App() {
           {status === 'denied' && (
             <>
               <span aria-hidden="true">⛔</span>
-              <span>Not Access — Access Denied</span>
+              <span>Invalid PIN — Access Denied</span>
             </>
           )}
         </div>
