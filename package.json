@@ -12,7 +12,8 @@
   "dependencies": {
     "@netlify/server": "^0.2.4",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "server": "^1.0.42"
   },
   "devDependencies": {
     "@babel/core": "^7.29.13",
